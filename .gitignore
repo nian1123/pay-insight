@@ -1,0 +1,49 @@
+# --- 敏感信息与本地环境（勿提交）---
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.*.example
+# 若使用 env 按环境拆分
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# 凭据、密钥、证书
+*.pem
+*.p12
+*.key
+id_rsa
+id_ecdsa
+*.der
+auth.json
+credentials.json
+.secrets/
+secrets/
+
+# --- 依赖与构建产物 ---
+node_modules/
+.next/
+out/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- 日志与临时文件 ---
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# --- 可选：不纳入仓库的目录 ---
+# 会忽略仓库根目录下的整个 docs/；若需要提交 docs/ 内说明文档，请删除或注释下一行
+/docs

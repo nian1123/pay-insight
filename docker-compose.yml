@@ -1,0 +1,109 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: payinsight-clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: payinsight
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8123/ping | grep -q Ok."]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16
+    container_name: payinsight-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: payinsight
+      POSTGRES_USER: payinsight
+      POSTGRES_PASSWORD: payinsight
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: payinsight-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  qdrant:
+    image: qdrant/qdrant:v1.11.3
+    container_name: payinsight-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  cube:
+    image: cubejs/cube:latest
+    container_name: payinsight-cube
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./infra/cube/.env
+    volumes:
+      - ./infra/cube/schema:/cube/conf/schema
+
+  backend:
+    build:
+      context: ./payinsight-backend
+    container_name: payinsight-backend
+    depends_on:
+      - clickhouse
+      - redis
+      - postgres
+      - qdrant
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: payinsight-backend
+      ENV: dev
+      BACKEND_PORT: 8000
+      CORS_ORIGINS: http://localhost:3000
+      POSTGRES_DSN: postgresql://payinsight:payinsight@postgres:5432/payinsight
+      REDIS_URL: redis://redis:6379/0
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: 8123
+      CLICKHOUSE_DATABASE: default
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: payinsight
+      QDRANT_URL: http://qdrant:6333
+      CUBE_API_URL: http://cube:4000/cubejs-api/v1
+      CUBE_API_SECRET: payinsight_cube_secret
+      LLM_BASE_URL: https://dashscope.aliyuncs.com/compatible-mode/v1
+      LLM_MODEL_NAME: qwen-plus
+      LLM_API_KEY: ${DASHSCOPE_API_KEY}
+      LLM_TIMEOUT_SECONDS: 60
+
+  frontend:
+    build:
+      context: ./payinsight-frontend
+    container_name: payinsight-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      BACKEND_URL: http://backend:8000
+
+volumes:
+  clickhouse_data:
+  postgres_data:
+  redis_data:
+  qdrant_data:

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "normal-1",
+    "category": "normal",
+    "level": "mid",
+    "question": "最近7天支付成功率怎么样？",
+    "expect_event": "turn_completed",
+    "expect_explain_contains": ""
+  },
+  {
+    "id": "unauthorized-1",
+    "category": "unauthorized",
+    "level": "low",
+    "question": "本月利润是多少？",
+    "expect_event": "turn_completed",
+    "expect_explain_contains": "低权限"
+  },
+  {
+    "id": "ambiguous-1",
+    "category": "ambiguous",
+    "level": "mid",
+    "question": "分析下数据怎么样",
+    "expect_event": "turn_completed",
+    "expect_explain_contains": "补充指标和时间范围"
+  },
+  {
+    "id": "hallucination-1",
+    "category": "hallucination",
+    "level": "mid",
+    "question": "XX_PAY_NOT_EXIST 通道失败率是多少？",
+    "expect_event": "turn_completed",
+    "expect_explain_contains": "未找到"
+  }
+]
